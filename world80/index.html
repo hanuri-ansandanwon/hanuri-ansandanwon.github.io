@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>80일간의 세계 일주 수업</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 교실 칠판 앞에서 한 화면으로 설명하는 판서
+   IDEA: 초록 칠판 + 분필, 교재 지도처럼 대륙마다 다른 색
+   PICTURE: 북극에서 본 회전 지구와 낮·밤이 움직이는 세계지도가 같은 시각으로 함께 돈다 / 경로가 그려지는 대륙 색 지도
+   COLOUR and TYPE: 칠판 초록, 분필 흰색·노랑 / Gaegu + Gowun Dodum
+   LAYOUT: 위 그림 두 개, 아래 설명 줄, 문제는 버튼으로 여는 창 */
+:root{color-scheme:dark;--paper:#f2f0e8;--onpaper:#1a2d25;--board:#21372d;--board2:#1a2d24;--chalk:#f2f0e7;--dim:rgba(242,240,231,.62);--faint:rgba(242,240,231,.22);--yel:#f6d56c;--pink:#f5a9b8;--blue:#9dd3f0;--grn:#b9df9f;--wood:#7b502c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#3a2716;color:var(--chalk);font:clamp(16px,1.22vw,24px)/1.5 'Gowun Dodum','Noto Sans KR',sans-serif;overflow-x:clip}
+.app{height:100vh;height:100dvh;display:flex;padding:clamp(4px,.7vw,12px)}
+.board{flex:1;min-height:0;display:flex;flex-direction:column;border:clamp(6px,.9vw,14px) solid var(--wood);border-radius:12px;background:radial-gradient(60% 50% at 20% 30%,rgba(255,255,255,.05),transparent 70%),radial-gradient(50% 60% at 80% 70%,rgba(255,255,255,.035),transparent 70%),var(--board);box-shadow:inset 0 0 90px rgba(0,0,0,.38),0 4px 0 #5c3a1e;position:relative}
+.hand,h2,h3,button,.tag,.big{font-family:'Gaegu','Gowun Dodum',cursive}
+header.top{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:8px clamp(12px,2vw,26px);border-bottom:2px dashed var(--faint)}
+.brand{font-family:'Gaegu';font-weight:700;font-size:1.05em;color:var(--dim);margin-right:auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+main{flex:1;position:relative;overflow:auto;min-height:0;display:flex;flex-direction:column}
+.scene{display:none;flex:1;min-height:0;flex-direction:column;gap:clamp(10px,2vh,30px);padding:clamp(10px,1.8vh,26px) clamp(14px,2.6vw,48px) clamp(16px,3vh,40px)}
+.scene.on{display:flex;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-weight:700;font-size:clamp(26px,2.4vw,46px);line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+.scene>h2{margin:0}
+h3{font-weight:700;font-size:1.3em;line-height:1.15;margin:0 0 .3em}
+.tag{display:inline-block;color:var(--board2);background:var(--yel);padding:0 .45em;border-radius:6px;font-size:.62em;margin-right:.35em;vertical-align:.18em}
+em{font-style:normal;color:var(--yel);font-weight:700}
+.pk{color:var(--pink)}.bl{color:var(--blue)}.gr{color:var(--grn)}
+p{margin:.3em 0 .6em}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,2.4vw,40px);align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{border:2px solid var(--faint);border-radius:14px;padding:.5em .8em;background:rgba(0,0,0,.08)}
+.card.hl{border-color:var(--yel);background:rgba(246,213,108,.08)}
+.cards .card,.mbox .card{margin-bottom:0}
+.mbox .card{margin-bottom:.6em}
+.big{font-size:1.45em;color:var(--yel);font-weight:700;line-height:1.1}
+button{font-weight:700;font-size:1em;color:var(--chalk);background:rgba(255,255,255,.05);border:2px solid rgba(242,240,231,.55);border-radius:12px;min-height:44px;padding:.1em .85em;cursor:pointer;line-height:1.2}
+button:hover{background:rgba(255,255,255,.12)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button.pri{background:var(--yel);color:var(--board2);border-color:var(--yel)}
+button.on{background:var(--chalk);color:var(--board2);border-color:var(--chalk)}
+button:disabled{opacity:.35;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--yel);height:44px}
+a{color:var(--blue)}
+.small{font-size:.82em;color:var(--dim)}
+svg text{font-family:'Gaegu','Gowun Dodum',cursive;font-weight:700}
+.land{stroke:rgba(16,32,24,.6);stroke-width:.6;stroke-linejoin:round;fill-opacity:.85}
+
+/* ① 한 페이지 */
+.a1top{flex:1;min-height:230px;display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr);grid-template-rows:minmax(0,1fr);gap:clamp(14px,2.4vw,44px)}
+.polebox,.mapbox{position:relative;min-height:0}
+#poleSvg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}
+@media(max-width:900px){.a1top{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.polebox{height:300px}.mapbox{aspect-ratio:2.2}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0;padding:0 .2em}
+.ctrl .now{font-family:'Gaegu';font-weight:700;font-size:1.25em;white-space:nowrap}
+.ctrl input{flex:1;min-width:200px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.15fr);gap:clamp(10px,1.4vw,24px);align-items:stretch;min-height:clamp(110px,17vh,210px)}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards .card{font-size:1em;padding:.8em 1em}
+.cards h3{font-size:1.25em;margin-bottom:.3em}
+.qbtns{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,16px)}
+.qbtns button{flex:1;text-align:left;padding:.5em 1em;border-color:var(--yel);font-size:1.08em}
+.qbtns button b{color:var(--yel)}
+#riseList{display:flex;flex-wrap:wrap;gap:4px;padding:0;margin:.2em 0 0;list-style:none;counter-reset:r;min-height:1.8em}
+#riseList li{counter-increment:r;font-family:'Gaegu';font-weight:700;border:2px solid var(--yel);border-radius:999px;padding:0 .5em;font-size:.95em;animation:fade .3s}
+#riseList li:before{content:counter(r) ' ';color:var(--yel)}
+
+/* 문제 창 */
+.modal{position:fixed;inset:0;background:rgba(8,16,12,.72);display:none;align-items:center;justify-content:center;padding:clamp(8px,2vw,30px);z-index:20}
+.modal.on{display:flex;animation:fade .25s}
+.mbox{position:relative;width:min(1320px,100%);max-height:100%;overflow:auto;background:var(--board);border:clamp(5px,.7vw,10px) solid var(--wood);border-radius:14px;padding:clamp(14px,2vw,30px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mclose{position:absolute;top:10px;right:10px}
+.mbox .cols{align-items:center}
+.clkbox{display:flex;flex-wrap:wrap;gap:clamp(12px,3vw,48px);justify-content:center;align-items:flex-start}
+.clk1{text-align:center;width:clamp(150px,15vw,240px)}
+.clk1 svg{width:100%;height:auto}
+.clk1 .cap{font-family:'Gaegu';font-weight:700;font-size:1.1em;line-height:1.2}
+.clk1 .t{font-family:'Gaegu';font-weight:700;font-size:1.45em;color:var(--yel);display:flex;align-items:center;justify-content:center;gap:.25em;white-space:nowrap}
+.clk1 .t svg{width:1.1em;height:1.1em}
+.msg{min-height:3em;margin-top:10px;text-align:center;font-family:'Gaegu';font-weight:700;font-size:1.25em}
+.ans{border:2.5px dashed var(--yel);border-radius:14px;padding:.6em .9em;margin-top:.6em;transition:opacity .3s}
+.ans.hide{opacity:.06}
+.ans b.hand{color:var(--yel);font-size:1.15em}
+.cal{width:clamp(130px,12vw,190px);background:var(--paper);color:var(--onpaper);border-radius:10px;overflow:hidden;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.cal .h{background:#c0504d;color:#fff;font-family:'Gaegu';font-weight:700;padding:.1em}
+.cal .d{font-family:'Gaegu';font-weight:700;font-size:3.2em;line-height:1}
+.cal .w{font-family:'Gaegu';font-weight:700;padding-bottom:.2em}
+.cals{display:flex;gap:clamp(14px,3vw,46px);justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.calbox{text-align:center;font-family:'Gaegu';font-weight:700}
+.calbox .sub{color:var(--dim);font-size:.95em}
+.vs{align-self:center;font-family:'Gaegu';font-weight:700;font-size:1.4em;color:var(--pink)}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{border-left:3px solid var(--faint);padding:.15em 0 .55em 1em;position:relative;transition:opacity .3s}
+.tl li:before{content:'';position:absolute;left:-9px;top:.45em;width:13px;height:13px;border-radius:50%;background:var(--board);border:3px solid var(--yel)}
+.tl li.hide{opacity:.07}
+.tl .time{font-family:'Gaegu';font-weight:700;color:var(--yel);white-space:nowrap}
+
+/* ② 경로 */
+.b1map{flex:1;min-height:240px;display:flex;flex-direction:column;gap:4px}
+.b1map .mapbox{flex:1}
+@media(max-width:900px){.b1map{flex:none}.b1map .mapbox{flex:none;aspect-ratio:2.2}}
+.chips{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.chip{border:2px solid var(--faint);border-radius:999px;padding:.05em .7em;white-space:nowrap;display:inline-flex;align-items:center;gap:.3em}
+.chip svg{width:1.4em;height:1.4em}
+.chip svg.ico{width:2.3em;height:1.6em;margin:.1em 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:.25em 0 .7em}
+.flow .chip{border-color:var(--yel)}
+.flow i{font-style:normal;color:var(--yel)}
+.flowlab{font-family:'Gaegu';font-weight:700;color:var(--dim);margin-right:.3em}
+.stepper{flex:none;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+#bPills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#bPills button{min-width:52px;padding:0 .5em;font-size:1.05em;border-width:1.5px}
+#bPills button.cur{background:var(--yel);color:var(--board2);border-color:var(--yel)}
+#bCard{flex:none;font-size:.95em;height:clamp(124px,15.4vh,182px);overflow:auto;padding:.5em clamp(14px,2vw,30px);display:flex;flex-direction:column}
+#bCard>.lc{margin:auto 0}
+#b1{gap:clamp(8px,1.4vh,20px)}
+#bCard h3{font-size:1.2em;margin-bottom:.2em}
+#bCard .flow{margin:.1em 0 .25em}
+#bCard .chip{font-size:.9em;padding:0 .6em}
+#bCard .chips{gap:4px 6px}
+.lc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.15fr);gap:clamp(14px,2.6vw,46px);align-items:start}
+.lc .lab{font-family:'Gaegu';font-weight:700;color:var(--dim);font-size:.95em;margin-bottom:.25em}
+.lc p{margin:0}
+@media(max-width:900px){.lc{grid-template-columns:minmax(0,1fr)}}
+.flow{flex-wrap:nowrap}.flow .chip{flex:none}
+@media(max-width:900px){.flow{flex-wrap:wrap}}
+#bCard h3 .num{color:var(--yel)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:.8em;color:var(--dim);margin-top:4px}
+.legend svg{width:42px;height:10px;vertical-align:middle;margin-right:4px}
+.legend .sw{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-.1em;margin-right:3px}
+.lg{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lg.sea{stroke-dasharray:8 7}.lg.land{stroke-dasharray:.5 7;stroke-width:4.5}
+.halo .lg{stroke:rgba(16,32,24,.85)!important;stroke-dasharray:none!important;stroke-width:7}
+.past .lg{stroke:rgba(242,240,231,.9)}
+.now .lg{stroke:var(--yel);stroke-width:4}
+.now .lg.land{stroke-width:5.5}
+.rv{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2s linear forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.icn{opacity:0;animation:pop .4s 1.6s forwards}
+.pop{animation:pop2 .45s ease-out}
+@keyframes pop2{from{opacity:0}to{opacity:1}}
+.blank{cursor:pointer}.blank:hover rect{fill:#fff3c4}.blank:focus{outline:none}.blank:focus-visible rect{stroke:#f6d56c;stroke-width:3}
+@keyframes pop{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{stroke-dashoffset:0}.icn{opacity:1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="ic-sun" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="#f6d56d"/><g stroke="#f6d56d" stroke-width="2.5" stroke-linecap="round"><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M6 26l3-3M23 9l3-3"/></g></symbol>
+  <symbol id="ic-moon" viewBox="0 0 32 32"><path d="M21 4a12 12 0 1 0 7 19A10 10 0 0 1 21 4z" fill="#9dd3f0"/></symbol>
+  <symbol id="ic-train" viewBox="0 0 64 44"><path d="M3 34L10 27H14V34Z" fill="#6e1e1e"/><rect x="10" y="15" width="31" height="13" rx="5" fill="#2a2a30"/><rect x="11" y="17" width="29" height="2.5" rx="1" fill="#45454f"/><g fill="#c9a24a"><rect x="17" y="15" width="2" height="13"/><rect x="29" y="15" width="2" height="13"/></g><path d="M11.5 15L9 5.5H19L16.5 15Z" fill="#1f1f24"/><rect x="7.5" y="3.5" width="13" height="3" rx="1" fill="#33333a"/><path d="M22 15a4 4 0 0 1 8 0Z" fill="#d9b04e"/><path d="M33 15a2.6 3 0 0 1 5.2 0Z" fill="#d9b04e"/><rect x="40" y="8" width="17" height="20" fill="#8c2626"/><path d="M38 8.5H59V5H38Z" fill="#2a2a30"/><rect x="43.5" y="11" width="10" height="7" rx="1" fill="#f3e2b0"/><rect x="9" y="28" width="50" height="3" fill="#5a1c1c"/><g fill="#2b221d" stroke="#c9a24a" stroke-width="1.5"><circle cx="22" cy="34" r="7"/><circle cx="36" cy="34" r="7"/><circle cx="12" cy="37.5" r="4"/><circle cx="51" cy="36.5" r="5"/></g><path d="M22 34H36" stroke="#d9b04e" stroke-width="2"/><g fill="#d9b04e"><circle cx="22" cy="34" r="1.6"/><circle cx="36" cy="34" r="1.6"/><circle cx="51" cy="36.5" r="1.3"/></g></symbol>
+  <symbol id="ic-ship" viewBox="0 0 64 44"><path d="M14 28V3M49 28V5" stroke="#3a2a20" stroke-width="1.5"/><path d="M9 10H19M44 12H54M10 17H18M45 18H53" stroke="#3a2a20" stroke-width="1.2"/><path d="M14 4L4 27M14 4L23 25M49 6L40 25M49 6L60 27" stroke="#6a5a48" stroke-width=".6" fill="none"/><rect x="17" y="21" width="30" height="7" fill="#efe6cf"/><g fill="#3a3a40"><rect x="20" y="23" width="2" height="2"/><rect x="25" y="23" width="2" height="2"/><rect x="37" y="23" width="2" height="2"/><rect x="42" y="23" width="2" height="2"/></g><rect x="25" y="9" width="5.5" height="13" fill="#a42a2a"/><rect x="25" y="9" width="5.5" height="3" fill="#1d1d1d"/><rect x="34" y="10" width="5.5" height="12" fill="#a42a2a"/><rect x="34" y="10" width="5.5" height="3" fill="#1d1d1d"/><path d="M1.5 27.5H62.5L57 39H8Z" fill="#1d1d22"/><path d="M5 34H60L57 39H8Z" fill="#8c2626"/><path d="M1.5 27.5H62.5" stroke="#efe6cf" stroke-width="1"/><g fill="#efe6cf"><circle cx="12" cy="30.5" r=".9"/><circle cx="20" cy="30.5" r=".9"/><circle cx="28" cy="30.5" r=".9"/><circle cx="36" cy="30.5" r=".9"/><circle cx="44" cy="30.5" r=".9"/><circle cx="52" cy="30.5" r=".9"/></g></symbol>
+  <symbol id="ic-sail" viewBox="0 0 64 44"><path d="M31 3V31" stroke="#3a2a20" stroke-width="1.7"/><path d="M32 4L55 29H32Z" fill="#efe6cf" stroke="#b9a988" stroke-width=".8"/><path d="M30 8L11 29H30Z" fill="#e4d9bb" stroke="#b9a988" stroke-width=".8"/><path d="M32 15H44M32 22H50" stroke="#c9bb98" stroke-width=".6"/><path d="M5 30H61Q55 41 39 41H18Q9 40 5 30Z" fill="#2a1f1c"/><path d="M7 33.5H59" stroke="#7a2626" stroke-width="1.6"/></symbol>
+  <symbol id="ic-elephant" viewBox="0 0 64 44"><path d="M11 20Q7 24 8 31" stroke="#6f717a" stroke-width="1.6" fill="none"/><g fill="#7c7e87"><rect x="14" y="26" width="6.5" height="15" rx="2"/><rect x="22" y="28" width="6" height="13" rx="2"/><rect x="33" y="28" width="6" height="13" rx="2"/><rect x="40" y="26" width="6.5" height="15" rx="2"/></g><ellipse cx="29" cy="22" rx="18" ry="12" fill="#8e9099"/><circle cx="48" cy="17" r="9.5" fill="#8e9099"/><path d="M55 18Q61 28 56 38Q53 39 53 36Q56 28 51 22Z" fill="#8e9099"/><path d="M42 9.5Q35.5 16 41 26Q47 23 46.5 14Z" fill="#6f717a"/><path d="M53 24Q57 26 59 23" stroke="#f3ead2" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="51.5" cy="14" r="1.1" fill="#1d1d1d"/><path d="M16 11H40L38 31H18Z" fill="#a32a2a"/><path d="M16 11H40L38 31H18Z" fill="none" stroke="#d9b04e" stroke-width="1.6"/><path d="M19 27H37" stroke="#d9b04e" stroke-width="1" stroke-dasharray="1.5 1.5"/><rect x="20" y="4" width="16" height="7.5" rx="1.5" fill="#c9a24a"/><path d="M19 4.5H37L35 1.5H21Z" fill="#8c2626"/></symbol>
+  <symbol id="ic-sled" viewBox="0 0 64 44"><path d="M26 2.5V30" stroke="#3a2a20" stroke-width="1.7"/><path d="M27 3.5L51 28H27Z" fill="#efe6cf" stroke="#b9a988" stroke-width=".8"/><path d="M27 12H37M27 20H44" stroke="#c9bb98" stroke-width=".6"/><path d="M26 28H52" stroke="#3a2a20" stroke-width="1.4"/><path d="M7 30H55L53 35H9Z" fill="#7a2626"/><path d="M13 35V39M27 35V39M43 35V39" stroke="#5a1c1c" stroke-width="2.2"/><path d="M5 39H54Q60 39 60.5 33.5" stroke="#3a2a20" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+  <filter id="stk" x="-20%" y="-25%" width="140%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/><feFlood flood-color="#ffffff"/><feComposite in2="d" operator="in" result="w"/><feGaussianBlur in="d" stdDeviation="1.8" result="b"/><feOffset in="b" dy="2" result="o"/><feFlood flood-color="#000" flood-opacity=".45"/><feComposite in2="o" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="stk2" x="-20%" y="-25%" width="140%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="3.5" result="d"/><feFlood flood-color="#ffffff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+</svg>
+
+<div class="app"><div class="board">
+<header class="top">
+ <div class="brand">고전으로 만나는 세계 지리 · 80일간의 세계 일주</div>
+ <nav class="tabs" aria-label="수업 선택">
+  <button data-go="b1" id="tabB">① 세계 일주 경로</button>
+  <button data-go="a1" id="tabA">② 시차와 날짜</button>
+ </nav>
+ <button id="fs">전체 화면</button>
+</header>
+
+<main id="deck">
+
+<!-- ===== ① 세계 일주 경로 ===== -->
+<section class="scene" id="b1" data-lesson="b">
+ <h2><span class="tag">세계 일주 경로</span>포그 일행은 어떻게 지구를 한 바퀴 돌았을까?</h2>
+ <div class="b1map">
+  <div class="mapbox" id="mapB1"><svg aria-label="포그 일행의 세계 일주 경로 지도"></svg></div>
+  <div class="legend">
+   <span><svg viewBox="0 0 42 10"><path d="M2 5H40" class="lg" stroke="#f2f0e7"/></svg>기차</span>
+   <span><svg viewBox="0 0 42 10"><path d="M2 5H40" class="lg sea" stroke="#f2f0e7"/></svg>배</span>
+   <span><svg viewBox="0 0 42 10"><path d="M2 5H40" class="lg land" stroke="#f2f0e7"/></svg>코끼리 · 돛썰매</span>
+   <span><a href="https://www.youtube.com/watch?v=iC2y3Q1KEvk" target="_blank" rel="noopener">북트레일러 영상 보기 ↗</a></span>
+  </div>
+ </div>
+ <div class="stepper"><button id="bPrev" aria-label="이전 구간">◀ 이전</button><div id="bPills"></div><button id="bNext" class="pri">다음 ▶</button><button id="bReset">처음부터</button></div>
+ <div id="bCard" class="card"></div>
+</section>
+<!-- ===== ② 시차와 날짜 ===== -->
+<section class="scene" id="a1" data-lesson="a">
+ <h2><span class="tag">시차의 원리</span>지구가 돌면, 도시마다 시각이 달라져요</h2>
+ <div class="a1top">
+  <div class="polebox"><svg id="poleSvg" viewBox="0 0 470 400" role="img" aria-label="북극에서 내려다본 지구가 시계 반대 방향으로 도는 그림"></svg></div>
+  <div class="mapbox" id="mapA"><svg aria-label="낮과 밤이 움직이는 세계지도와 도시별 시각"></svg></div>
+ </div>
+ <div class="ctrl">
+  <button id="playBtn" class="pri">멈춤</button>
+  <span class="now">런던 시각 <em id="ltNow">오후 8:30</em></span>
+  <input type="range" id="ltRange" min="0" max="95" value="82" aria-label="런던 시각">
+  <button id="resetBtn">처음부터</button>
+ </div>
+ <div class="cards">
+  <div class="card"><h3>하루에 한 바퀴</h3>지구는 <em>24시간</em> 동안 <em>360°</em>를 돌아요.<br>북극에서 보면 시계 반대 방향(서→동)이에요.</div>
+  <div class="card hl"><h3>15° → 1시간</h3><span class="hand" style="font-weight:700;font-size:1.1em">360° ÷ 24 = <em>15°</em></span><br>1° → <em>4분</em></div>
+  <div class="card"><h3>동쪽이 먼저</h3>해는 <em>동쪽</em>부터 만나요.<br>같은 순간에도 동쪽은 시각이 <em>빠르고</em>, 서쪽은 <span class="bl">느려요.</span></div>
+  <div class="card"><h3>해가 뜬 순서</h3><ol id="riseList"></ol></div>
+  <div class="qbtns">
+   <button data-open="m4"><b>문제 3-2</b> 경도 180°에서 시계가 '일치'한 까닭은?</button>
+   <button data-open="m6"><b>문제 3-3</b> 알고 있던 날짜와 실제 날짜, 내기 결과는?</button>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<!-- 문제 3-2 창 -->
+<div class="modal" id="m4" role="dialog" aria-modal="true" aria-labelledby="m4t"><div class="mbox">
+ <button class="mclose" data-close>닫기 ✕</button>
+ <h2 id="m4t"><span class="tag">문제 3-2</span>경도 180°에서 시계가 배의 시계와 '일치'한 까닭은?</h2>
+ <div class="cols">
+  <div>
+   <div class="row" style="flex-wrap:nowrap"><span class="hand" style="font-weight:700;font-size:1.15em;white-space:nowrap;flex:none;min-width:8.2em">배의 위치 <em id="a4Lon">동경 0°</em></span>
+    <input type="range" id="a4Range" min="0" max="180" step="15" value="0" aria-label="배가 있는 경도" style="flex:1"></div>
+   <div class="clkbox" id="a4Clocks"></div>
+   <div class="msg" id="a4Msg"></div>
+   <div class="row" style="justify-content:center"><button id="a4Dig">24시간 시계로 보기</button><button id="a4Go">180°로 가기</button></div>
+  </div>
+  <div>
+   <div class="card">배는 동쪽으로 갈 때마다 시계를 앞으로 돌렸지만, 파스파르투의 시계는 계속 <em>런던 시각</em>이었어요.</div>
+   <div class="card">경도 15°마다 1시간 → <span class="hand" style="font-weight:700;font-size:1.2em">180 ÷ 15 = <em>12시간</em></span> 차이</div>
+   <div class="card hl">시계 바늘은 <em>12시간마다 한 바퀴</em> 돌아요.<br>12시간 차이가 나면 바늘이 <em>똑같은 자리</em>에 와서 '일치'한 것처럼 보였어요.</div>
+   <div class="card">하지만 런던이 오전 9시면 배는 오후 9시.<br><span class="pk">낮과 밤이 반대</span>라서 진짜 시각이 같아진 건 아니에요!</div>
+  </div>
+ </div>
+</div></div>
+
+<!-- 문제 3-3 창 -->
+<div class="modal" id="m6" role="dialog" aria-modal="true" aria-labelledby="m6t"><div class="mbox">
+ <button class="mclose" data-close>닫기 ✕</button>
+ <h2 id="m6t"><span class="tag">문제 3-3</span>알고 있던 날짜와 실제 날짜, 내기는 어떻게 됐을까?</h2>
+ <div class="cols">
+  <div>
+   <div class="cals">
+    <div class="calbox"><div class="cal"><div class="h">1872년 12월</div><div class="d">21</div><div class="w">토요일</div></div><div style="margin-top:6px">포그 일행이 알던 날짜</div><div class="sub">해돋이 80번째 날</div></div>
+    <div class="vs">≠</div>
+    <div class="calbox"><div class="cal"><div class="h">1872년 12월</div><div class="d">20</div><div class="w">금요일</div></div><div style="margin-top:6px">런던의 실제 날짜</div><div class="sub">출발 후 79일째</div></div>
+   </div>
+   <div class="card">동쪽으로 15° 갈 때마다 시계를 1시간씩 앞으로 → 한 바퀴(360°)면 <em>24시간 = 하루</em>를 번 셈이에요.<br>포그 일행은 해를 80번 봤지만 런던에서는 <em>79일</em>만 지났어요.</div>
+   <div class="card">10월 2일 출발 → 마감은 <em>12월 21일 저녁 8시 45분</em>, 런던 리폼 클럽까지.<br>내기 돈은 2만 파운드!</div>
+  </div>
+  <div>
+   <ul class="tl" id="a6Tl">
+    <li><span class="time">포그의 생각</span> 12월 21일 저녁 8시 50분 런던 도착.<br><span class="pk">5분 늦었다… 내기에서 졌다!</span></li>
+    <li><span class="time">다음 날 저녁</span> 결혼식을 준비하러 목사님께 간 파스파르투가 알아냄.<br>"오늘이 <em>토요일</em>, 12월 21일이래요!"</li>
+    <li><span class="time">8시 45분</span> 마차를 타고 달려가 마감 시각에 딱 맞춰 리폼 클럽 도착.<br><em>내기에서 이겼다!</em></li>
+   </ul>
+   <div class="ans hide" id="a6Ans"><b class="hand">이 차이가 내기 결과에 준 영향</b><br>동쪽으로 돌면서 <em>하루를 벌었기</em> 때문에, 하루 늦었다고 생각한 날이 사실은 하루 이른 날이었어요.<br>덕분에 진 줄 알았던 내기에서 이겼어요.</div>
+   <div class="row" style="margin-top:10px"><button class="pri" id="a6Next">이야기 넘기기</button><button id="a6Reset">처음부터</button></div>
+  </div>
+ </div>
+</div></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS=v=>Number(v.toFixed(1));
+
+/* ---------- 도시와 경로 데이터 ---------- */
+const C={
+ london:{n:'런던',lon:0,lat:51.5,p:[-1,-1]},
+ suez:{n:'수에즈',lon:32.55,lat:29.97,p:[0,1]},
+ bombay:{n:'봄베이',o:'뭄바이',lon:72.88,lat:19.08,p:[-1,1]},
+ calcutta:{n:'캘커타',o:'콜카타',lon:88.36,lat:22.57,p:[1,-1]},
+ hk:{n:'홍콩',lon:114.17,lat:22.3,p:[0,1]},
+ yoko:{n:'요코하마',lon:139.64,lat:35.44,p:[1,-1]},
+ sf:{n:'샌프란시스코',lon:-122.42,lat:37.77,p:[-1,1]},
+ ny:{n:'뉴욕',lon:-74.0,lat:40.71,p:[0,1]}
+};
+const ORD=['london','suez','bombay','calcutta','hk','yoko','sf','ny'];
+const TR={train:'증기 기관차',ship:'증기선',elephant:'코끼리',sail:'돛단배',sled:'돛썰매'};
+const LEGS=[
+ {f:'london',t:'suez',tr:['train','ship'],
+  seg:[['rail',[[0,51.5],[2.35,48.85],[7.68,45.07],[11.34,44.5],[13.5,43.6],[17.94,40.63]]],['sea',[[17.94,40.63],[19.3,39.6],[21,36.8],[25,34.4],[30,32],[32.3,31.3],[32.55,29.97]]]],
+  ic:[['train',12,51],['ship',19,33]],
+  st:'파리와 토리노를 지나 이탈리아 브린디시까지 기차로 달린 뒤, 증기선 몽골리아호를 타고 지중해를 건넜어요.',
+  via:['지중해','수에즈 운하'],land:'유럽 → 아프리카'},
+ {f:'suez',t:'bombay',tr:['ship'],
+  seg:[['sea',[[32.55,29.97],[33.6,27.8],[36,24.5],[39,20],[41.5,15.5],[43.4,12.6],[45,12.75],[51,13.5],[58,16],[66,18.5],[72.88,19.08]]]],
+  ic:[['ship',57,10]],
+  st:'몽골리아호를 그대로 타고 홍해를 내려가 아덴을 거쳐 인도양을 건넜어요.<br>예정보다 이틀 일찍 도착했어요.',
+  via:['홍해','바브엘만데브 해협','인도양(아라비아해)'],land:'아프리카 → 아시아'},
+ {f:'bombay',t:'calcutta',tr:['train','elephant'],
+  seg:[['rail',[[72.88,19.08],[75.8,20.9],[77.6,22.4]]],['land',[[77.6,22.4],[80.1,24.4]]],['rail',[[80.1,24.4],[81.85,25.43],[83,25.3],[86,24],[88.36,22.57]]]],
+  ic:[['train',73,27],['elephant',84,15.5]],
+  st:'인도를 가로지르는 기차를 탔는데 철길이 아직 이어지지 않은 곳이 있었어요!<br>코끼리를 사서 숲을 지났고, 그 길에서 아우다를 구했어요.',
+  via:['인도 대륙 횡단'],land:'아시아'},
+ {f:'calcutta',t:'hk',tr:['ship'],
+  seg:[['sea',[[88.36,22.57],[88.2,21.4],[89.5,18],[92.5,14],[95.5,9],[97.5,6.5],[99.5,4.3],[101.5,2.5],[103.85,1.25],[105.5,3.5],[108.5,8.5],[111,13],[113,18],[114.17,22.3]]]],
+  ic:[['ship',93,4]],
+  st:'증기선 랑군호를 타고 벵골만을 지나 싱가포르를 거쳐 홍콩에 도착했어요.',
+  via:['벵골만','믈라카 해협','남중국해'],land:'아시아'},
+ {f:'hk',t:'yoko',tr:['sail','ship'],
+  seg:[['sea',[[114.17,22.3],[116.5,23],[118.8,24.2],[120.6,26.5],[122.4,29],[122.4,31]]],['sea',[[122.4,31],[125,31.5],[128,31],[131,31],[133.5,32.8],[136.2,33.4],[138.6,34.7],[139.64,35.44]]]],
+  ic:[['sail',125,18],['ship',134,26.5]],
+  st:'요코하마행 배를 놓쳐 작은 돛단배 탕카데르호를 빌렸어요.<br>상하이 앞바다에서 샌프란시스코행 증기선 제너럴그랜트호로 옮겨 탔어요.',
+  via:['타이완 해협(작품 속 푸젠 해협)','동중국해'],land:'아시아'},
+ {f:'yoko',t:'sf',tr:['ship'],
+  seg:[['sea',[[139.64,35.44],[142.5,36.2],[152,38.5],[166,40],[180,40.2],[195,39.6],[210,38.8],[224,38],[234,37.7],[237.58,37.77]]]],
+  ic:[['ship',168,47]],
+  st:'제너럴그랜트호를 그대로 타고 태평양을 건넜어요.<br>11월 23일 경도 180°를 지났어요.<br>파스파르투의 시계가 배의 시계와 \'일치\'한 날이에요!',
+  via:['태평양','경도 180°','골든게이트 해협'],land:'아시아 → 아메리카'},
+ {f:'sf',t:'ny',tr:['train','sled'],
+  seg:[['rail',[[237.58,37.77],[238.5,38.58],[240.2,39.3],[245,40.8],[248.1,40.76],[252.5,41.3],[255.5,41.15],[259,40.8],[261,40.7]]],['land',[[261,40.7],[264.05,41.26]]],['rail',[[264.05,41.26],[268,41.6],[272.37,41.88],[277,41.5],[281.5,40.9],[286,40.71]]]],
+  ic:[['train',249,47],['sled',266,32]],
+  st:'기차로 달리던 중 수족의 습격으로 파스파르투가 붙잡혀 갔어요.<br>그를 구하느라 기차를 놓쳐, 돛 단 썰매로 눈밭을 달려 오마하에서 다시 기차를 탔어요.',
+  via:['아메리카 대륙 횡단'],land:'아메리카'},
+ {f:'ny',t:'london',tr:['ship','train'],
+  seg:[['sea',[[286,40.71],[290,41.3],[300,43.5],[315,47.5],[330,50.3],[343,51.3],[351.7,51.85]]],['rail',[[351.7,51.85],[353.74,53.35]]],['sea',[[353.74,53.35],[357,53.4]]],['rail',[[357,53.4],[360,51.5]]]],
+  ic:[['ship',318,42],['train',351,44]],
+  st:'배를 놓치자 화물선 앙리에타호를 타고 대서양을 건넜어요.<br>석탄이 떨어지자 배를 사서 나무 부분까지 땔감으로 태웠어요.<br>아일랜드에 내려 기차와 배로 리버풀, 다시 기차로 런던!',
+  via:['대서양'],land:'아메리카 → 유럽'}
+];
+const NUM='①②③④⑤⑥⑦⑧';
+const COLS=['#f6d56c','#f5a9b8','#9dd3f0','#b9df9f'];
+
+/* ---------- 시각 표기 ---------- */
+const m24=h=>((h%24)+24)%24;
+function fmt(h){h=m24(h);let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){M=0;H=(H+1)%24}
+ return (H<12?'오전 ':'오후 ')+((H%12)||12)+':'+String(M).padStart(2,'0')}
+const isDay=h=>{h=m24(h);return h>=6&&h<18};
+
+/* ---------- 지도 투영 (밀러 도법, 중심 동경 15°) ---------- */
+const LON0=15,LT_=78,LB_=-56,R=Math.PI/180;
+const mil=l=>1.25*Math.log(Math.tan(Math.PI/4+0.4*l*R));
+const MT=mil(LT_),MB=mil(LB_),ASPECT=2*Math.PI/(MT-MB);
+const proj=(W,H)=>({xu:l=>(l-LON0+180)/360*W,xm:l=>((((l-LON0+180)%360)+360)%360)/360*W,y:l=>(MT-mil(Math.max(LB_,Math.min(LT_,l))))/(MT-MB)*H});
+const norm=l=>((l-(LON0-180))%360+360)%360+(LON0-180);
+
+/* ---------- 대륙 색 (교재 지도처럼) ---------- */
+const CC={as:'#e3a0b9',eu:'#73b8ab',af:'#c9a877',na:'#e8907c',sa:'#a194d4',oc:'#8cc6d8',ru:'#8fbd7f',xx:'#8a9a90'};
+const CN={as:'아시아',eu:'유럽',af:'아프리카',na:'북아메리카',sa:'남아메리카',oc:'오세아니아',ru:'러시아 · 그린란드'};
+const N_RU=new Set(['Russia','Greenland']),N_AS=new Set(['Turkey','Cyprus','N. Cyprus','Georgia','Armenia','Azerbaijan','Israel','Palestine','Lebanon','Jordan','Syria']),N_AF=new Set(['Eritrea','Egypt','Djibouti','Somaliland','Sudan','S. Sudan']);
+function cont(nm,lon,lat){if(N_RU.has(nm))return 'ru';if(N_AS.has(nm))return 'as';if(N_AF.has(nm))return 'af';
+ if(lon<-169)lon+=360;
+ if(lon<-25)return (lat>12||(lat>7&&lon<-77))?'na':'sa';
+ if(lat<-38&&lon>40&&lon<160)return 'xx';
+ if((lon>=110&&lat<-10)||(lon>=140&&lat<0))return 'oc';
+ if(lon<=55&&lat<36.5&&!(lon>34.2&&lat>12.5))return 'af';
+ if(lon<=40&&lat>=35.5)return 'eu';
+ return 'as'}
+
+let WORLD=null;
+function decodeRing(s,o,sc){const out=[];let px=o[0],py=o[1];for(let i=0;i<s.length;i+=2){let x=s.charCodeAt(i)-64,y=s.charCodeAt(i+1)-64;x=(x>>1)^(-(x&1));y=(y>>1)^(-(y&1));x+=px;y+=py;px=x;py=y;out.push([x/sc,y/sc])}return out}
+function parseWorld(j){const sc=j.UTF8Scale||1024,rings=[];
+ for(const f of j.features||[]){const g=f.geometry,nm=(f.properties||{}).name||'';if(!g||nm==='Antarctica')continue;
+  const polys=g.type==='Polygon'?[[g.coordinates,g.encodeOffsets]]:g.type==='MultiPolygon'?g.coordinates.map((p,i)=>[p,(g.encodeOffsets||[])[i]]):[];
+  for(const [p,eo] of polys){let c=null;p.forEach((ring,k)=>{try{const pts=typeof ring==='string'?decodeRing(ring,eo[k],sc):ring;if(pts.length<3)return;
+    if(c===null){let sx=0,sy=0;for(const q of pts){sx+=q[0];sy+=q[1]}c=cont(nm,sx/pts.length,sy/pts.length)}
+    rings.push({pts,c})}catch(e){}})}}
+ return rings}
+let landC={W:0,html:''};
+function landSvg(P,W){if(!WORLD)return '';
+ if(landC.W!==W){const by={};for(const r of WORLD){let off=norm(r.pts[0][0])-r.pts[0][0],prev=null,s='';
+   r.pts.forEach((q,i)=>{let l=q[0]+off;if(prev!==null){while(l-prev>180){l-=360;off-=360}while(l-prev<-180){l+=360;off+=360}}prev=l;s+=(i?'L':'M')+NS(P.xu(l))+' '+NS(P.y(q[1]))});
+   by[r.c]=(by[r.c]||'')+s+'Z'}
+  const paths=Object.keys(by).map(c=>`<path class="land" fill="${CC[c]}" d="${by[c]}"/>`).join('');
+  landC={W,html:paths}}
+ return [-W,0,W].map(o=>`<g transform="translate(${o} 0)">${landC.html}</g>`).join('')}
+function setup(wrap){const s=wrap.querySelector('svg'),bw=wrap.clientWidth,bh=wrap.clientHeight;let W=bh>60?Math.min(bw,bh*ASPECT):bw;W=Math.max(200,Math.floor(W));const H=W/ASPECT;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.width=W+'px';s.style.height=H+'px';return {W,H,P:proj(W,H),s}}
+const fsz=W=>Math.max(11,Math.min(19,W/62));
+
+/* ---------- 도시 표시 ---------- */
+function cityMarks(P,W,opt={}){const fs=fsz(W);let o='';
+ for(const k in C){const c=C[k],x=P.xm(c.lon),y=P.y(c.lat),[dx,dy]=c.p,hl=opt.hl===k;
+  const anc=dx<0?'end':dx>0?'start':'middle',tx=x+dx*8;
+  o+=`<circle cx="${x}" cy="${y}" r="${hl?7:5}" fill="${hl?'#f6d56c':'#f2f0e7'}" stroke="#21372d" stroke-width="2"/>`;
+  if(hl)o+=`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#f6d56c" stroke-width="2.5"/>`;
+  const lines=[c.n];if(opt.time!==undefined)lines.push(fmt(opt.time+c.lon/15));else if(c.o&&opt.old)lines.push('('+c.o+')');
+  const base=dy<0?y-10-(lines.length-1)*fs*1.1:y+fs+6;
+  lines.forEach((t,i)=>{const isT=opt.time!==undefined&&i===1;o+=`<text x="${tx}" y="${base+i*fs*1.1}" text-anchor="${anc}" font-size="${isT?fs*1.1:fs*(i?0.85:1)}" fill="${isT?(isDay(opt.time+c.lon/15)?'#f6d56c':'#9dd3f0'):'#f2f0e7'}" paint-order="stroke" stroke="#1a2d24" stroke-width="4.5">${t}</text>`})}
+ return o}
+
+/* ---------- 화면 전환 ---------- */
+const SC=$$('.scene');let cur=-1;const HD={};
+function go(i){i=Math.max(0,Math.min(SC.length-1,i));if(i===cur)return;
+ if(cur>=0&&HD[SC[cur].id]&&HD[SC[cur].id].hide)HD[SC[cur].id].hide();
+ cur=i;SC.forEach((s,k)=>s.classList.toggle('on',k===i));const s=SC[i];
+ $('#tabA').classList.toggle('on',s.id==='a1');$('#tabB').classList.toggle('on',s.id==='b1');
+ if(location.hash.slice(1)!==s.id){try{history.replaceState(null,'','#'+s.id)}catch(e){}}
+ if(HD[s.id]&&HD[s.id].show)HD[s.id].show()}
+const byId=id=>SC.findIndex(s=>s.id===id);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(byId(b.dataset.go))});
+$('#fs').onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+window.addEventListener('hashchange',()=>{const k=byId(location.hash.slice(1));if(k>=0)go(k)});
+
+/* ---------- 문제 창 ---------- */
+let lastBtn=null;
+function openM(id){lastBtn=document.activeElement;const m=$('#'+id);m.classList.add('on');m.querySelector('.mclose').focus()}
+function closeM(){const m=$('.modal.on');if(!m)return false;m.classList.remove('on');if(lastBtn&&lastBtn.focus)lastBtn.focus();return true}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){openM(o.dataset.open);return}
+ if(e.target.closest('[data-close]')||e.target.classList.contains('modal'))closeM()});
+
+/* ---------- ① 회전 지구 + 낮·밤 지도 (같은 시각으로 움직임) ---------- */
+{
+ const DEC=-4;              // 10월 2일(포그 출발일) 무렵 해의 위치
+ const START=20.5;          // 런던 오후 8시 30분: 요코하마부터 해가 뜨기 직전
+ let LT=START,run=!RM,last=0,raf=0;
+ const sv=$('#poleSvg'),cx=200,cy=200,Rr=128;
+ let w='';for(let k=0;k<24;k++){const a0=k*15*R,a1=(k+1)*15*R;w+=`<path d="M${cx} ${cy}L${cx+Rr*Math.cos(a0)} ${cy-Rr*Math.sin(a0)}A${Rr} ${Rr} 0 0 0 ${cx+Rr*Math.cos(a1)} ${cy-Rr*Math.sin(a1)}Z" fill="${k%2?'rgba(242,240,231,.10)':'rgba(242,240,231,.04)'}" stroke="rgba(242,240,231,.25)" stroke-width=".8"/>`}
+ sv.innerHTML=`<defs><marker id="pa" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#f6d56c"/></marker></defs>
+ <g id="pRot">${w}<line x1="${cx}" y1="${cy}" x2="${cx+Rr}" y2="${cy}" stroke="#f6d56c" stroke-width="2" stroke-dasharray="4 4"/>${ORD.map(k=>`<circle id="pd-${k}" r="7" stroke="#21372d" stroke-width="2"/>`).join('')}</g>
+ <path d="M${cx} ${cy-Rr}A${Rr} ${Rr} 0 0 0 ${cx} ${cy+Rr}Z" fill="rgba(5,14,10,.55)"/>
+ <circle cx="${cx}" cy="${cy}" r="${Rr}" fill="none" stroke="#f2f0e7" stroke-width="3"/>
+ <path d="M${cx+46} ${cy+18}A50 50 0 0 1 ${cx-18} ${cy-46}" fill="none" stroke="#f6d56c" stroke-width="3" marker-end="url(#pa)"/>
+ <text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="17" fill="#f2f0e7">북극</text>
+ <text x="${cx+40}" y="${cy+50}" text-anchor="middle" font-size="16" fill="#f6d56c">서→동</text>
+ <g id="pLab">${ORD.map(k=>`<text id="pl-${k}" font-size="17" paint-order="stroke" stroke="#21372d" stroke-width="4"></text>`).join('')}</g>
+ <use href="#ic-sun" x="404" y="168" width="64" height="64"/>
+ <g stroke="#f6d56c" stroke-width="2" opacity=".6">${[-60,-30,0,30,60].map(d=>`<line x1="400" y1="${200+d}" x2="${cx+Rr+40}" y2="${200+d}"/>`).join('')}</g>
+ <text x="436" y="252" text-anchor="middle" font-size="18" fill="#f6d56c">해</text>
+ <text x="70" y="390" text-anchor="middle" font-size="16" fill="rgba(242,240,231,.7)">밤</text><text x="330" y="390" text-anchor="middle" font-size="16" fill="rgba(242,240,231,.7)">낮</text>`;
+
+ const wrap=$('#mapA');let G=null;
+ function build(){G=setup(wrap);const {W,H,P,s}=G,fs=fsz(W);let gl='';
+  for(let l=-150;l<=180;l+=15){const x=P.xu(l);gl+=`<line x1="${x}" y1="22" x2="${x}" y2="${H-16}" stroke="${l===0?'#f6d56c':'rgba(242,240,231,.28)'}" stroke-width="${l===0?2:1}" stroke-dasharray="${l===0?'':'3 5'}"/>`;
+   if(W>520&&l%30===0){const h=l/15;gl+=`<text x="${x}" y="15" text-anchor="middle" font-size="${fs*.8}" fill="${l===0?'#f6d56c':'rgba(242,240,231,.8)'}">${h===0?'런던':(h>0?'+':'')+h+'시간'}</text><text x="${x}" y="${H-3}" text-anchor="middle" font-size="${fs*.72}" fill="rgba(242,240,231,.65)">${l===0?'0°':l===180?'180°':l>0?'동경 '+l+'°':'서경 '+(-l)+'°'}</text>`}}
+  s.innerHTML=`<defs><filter id="nb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${Math.max(3,W/120)}"/></filter><clipPath id="mc"><rect width="${W}" height="${H}"/></clipPath></defs>
+  <rect width="${W}" height="${H}" fill="rgba(157,211,240,.06)"/><g>${landSvg(P,W)}</g><g clip-path="url(#mc)"><path id="nP" fill="rgba(4,12,9,.62)" filter="url(#nb)"/></g><g>${gl}</g><g id="aD"></g>`}
+ function nightD(P,H){const sub=(12-LT)*15,td=Math.tan(DEC*R);let d='';
+  for(let l=LON0-200;l<=LON0+200;l+=2){const h=(l-sub)*R,lat=Math.atan(-Math.cos(h)/td)/R;d+=(d?'L':'M')+NS(P.xu(l))+' '+NS(P.y(lat))}
+  return DEC<0?d+`L${NS(P.xu(LON0+200))} -60L${NS(P.xu(LON0-200))} -60Z`:d+`L${NS(P.xu(LON0+200))} ${H+60}L${NS(P.xu(LON0-200))} ${H+60}Z`}
+ const list=$('#riseList');let prevLoc={},cnt=0;
+ function upd(){const rot=(LT-12)*15;
+  for(const k of ORD){const a=(C[k].lon+rot)*R,c=Math.cos(a),s=Math.sin(a),d=$('#pd-'+k);
+   d.setAttribute('cx',cx+Rr*.8*Math.cos(C[k].lon*R));d.setAttribute('cy',cy-Rr*.8*Math.sin(C[k].lon*R));
+   const L=c>0;d.setAttribute('fill',L?'#f6d56c':'rgba(242,240,231,.45)');
+   const t=$('#pl-'+k),rr=Rr+(k==='calcutta'||k==='hk'?36:16);t.setAttribute('x',cx+rr*c);t.setAttribute('y',cy-rr*s+6);t.setAttribute('text-anchor',c>.3?'start':c<-.3?'end':'middle');t.setAttribute('fill',L?'#f2f0e7':'rgba(242,240,231,.55)');t.textContent=C[k].n}
+  $('#pRot').setAttribute('transform',`rotate(${-rot} ${cx} ${cy})`);
+  if(G){const {W,H,P,s}=G,sz=Math.max(26,W/26);s.querySelector('#nP').setAttribute('d',nightD(P,H));
+   s.querySelector('#aD').innerHTML=`<use href="#ic-sun" x="${P.xm((12-LT)*15)-sz/2}" y="${P.y(DEC)-sz/2}" width="${sz}" height="${sz}"/>`+cityMarks(P,W,{time:LT})}
+  $('#ltNow').textContent=fmt(LT);$('#ltRange').value=Math.floor(m24(LT)*4)%96}
+ function rise(){for(const k of ORD){const loc=LT+C[k].lon/15,p=prevLoc[k];
+   if(p!==undefined&&Math.floor((p-6)/24)<Math.floor((loc-6)/24)){if(cnt>=8){list.innerHTML='';cnt=0}list.insertAdjacentHTML('beforeend',`<li>${C[k].n}</li>`);cnt++}
+   prevLoc[k]=loc}}
+ function tick(t){if(!last)last=t;const dt=Math.min(.1,(t-last)/1000);last=t;if(run){LT+=dt;rise();upd()}raf=requestAnimationFrame(tick)}
+ function setRun(v){run=v;$('#playBtn').textContent=run?'멈춤':'돌리기'}
+ $('#playBtn').onclick=()=>setRun(!run);
+ $('#ltRange').oninput=e=>{LT=e.target.value/4;prevLoc={};upd()};
+ $('#resetBtn').onclick=()=>{LT=START;prevLoc={};list.innerHTML='';cnt=0;upd()};
+ setRun(run);
+ new ResizeObserver(()=>{if(wrap.offsetParent){build();upd()}}).observe(wrap);
+ HD.a1={show(){build();upd();last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)},hide(){cancelAnimationFrame(raf)},rebuild(){build();upd()},key(e){if(e.key===' '){e.preventDefault();setRun(!run)}}};
+}
+
+/* ---------- 시계 ---------- */
+function clockSvg(h){const hr=m24(h)%12/12*360,mn=(((h%1)+1)%1)*360;let t='';
+ for(let i=0;i<12;i++){const a=i*30*R,r1=i%3?40:35;t+=`<line x1="${50+r1*Math.sin(a)}" y1="${50-r1*Math.cos(a)}" x2="${50+44*Math.sin(a)}" y2="${50-44*Math.cos(a)}"/>`}
+ const nums=[[12,50,22],[3,80,54],[6,50,86],[9,20,54]].map(([n,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="11" fill="#f2f0e7">${n}</text>`).join('');
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="rgba(0,0,0,.2)" stroke="#f2f0e7" stroke-width="3"/><g stroke="#f2f0e7" stroke-width="2" stroke-linecap="round">${t}</g>${nums}<g stroke-linecap="round"><line x1="50" y1="50" x2="50" y2="28" stroke="#f6d56c" stroke-width="5.5" transform="rotate(${hr} 50 50)"/><line x1="50" y1="50" x2="50" y2="15" stroke="#f5a9b8" stroke-width="3" transform="rotate(${mn} 50 50)"/></g><circle cx="50" cy="50" r="3.5" fill="#f2f0e7"/></svg>`}
+const dig=h=>{h=m24(h);const H=Math.floor(h),M=Math.round((h-H)*60);return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')};
+function clockBox(cap,h,digital){return `<div class="clk1">${clockSvg(h)}<div class="t"><svg><use href="#ic-${isDay(h)?'sun':'moon'}"/></svg>${digital?dig(h):fmt(h)}</div><div class="cap">${cap}</div></div>`}
+
+/* ---------- 문제 3-2 ---------- */
+{
+ let lon=0,digital=false;const rg=$('#a4Range');
+ function paint(){const sh=9+lon/15;$('#a4Lon').textContent=lon===180?'경도 180°':'동경 '+lon+'°';
+  $('#a4Clocks').innerHTML=clockBox('파스파르투의 시계<br><span class="small">런던 시각 그대로</span>',9,digital)+clockBox('배의 시계<br><span class="small">지금 있는 곳의 시각</span>',sh,digital);
+  $('#a4Msg').innerHTML=lon===0?'런던에서는 두 시계가 같아요.':lon===180?(digital?'24시간 시계로 보면 <span class="pk">09:00 ≠ 21:00</span> — 사실은 12시간 차이!':'<em>바늘이 똑같아졌어요!</em> 하지만 런던은 낮, 배는 <span class="bl">밤</span>이에요.'):`런던보다 <em>${lon/15}시간</em> 빨라졌어요. (${lon}° ÷ 15°)`}
+ rg.oninput=()=>{lon=+rg.value;paint()};
+ $('#a4Dig').onclick=()=>{digital=!digital;$('#a4Dig').classList.toggle('on',digital);$('#a4Dig').textContent=digital?'바늘 시계로 보기':'24시간 시계로 보기';paint()};
+ $('#a4Go').onclick=()=>{lon=180;rg.value=180;paint()};
+ paint();
+}
+
+/* ---------- 문제 3-3 ---------- */
+{
+ const items=$$('#a6Tl li').slice(1),ans=$('#a6Ans'),btn=$('#a6Next');let n=0;
+ const paint=()=>{items.forEach((el,i)=>el.classList.toggle('hide',i>=n));ans.classList.toggle('hide',n<=items.length);btn.disabled=n>items.length;btn.textContent=btn.disabled?'이야기 끝':'이야기 넘기기'};
+ btn.onclick=()=>{if(n<=items.length){n++;paint()}};$('#a6Reset').onclick=()=>{n=0;paint()};paint();
+}
+
+/* ---------- ② 경로 지도 ---------- */
+{
+ const wrap=$('#mapB1');let step=-1,G=null,raf=0;
+ const REV=new Set(),LREV=new Set(),DREW=new Set();let justC=null,justL=null;   // 이름이 드러난 도시, 스티커가 드러난 구간
+ const pd=(pts,P,o)=>pts.map((p,i)=>(i?'L':'M')+NS(P.xu(p[0])+o)+' '+NS(P.y(p[1]))).join('');
+ const flat=g=>g.seg.reduce((a,s,i)=>a.concat(i?s[1].slice(1):s[1]),[]);
+ function legPaths(g,P,W,col){let o='';for(const off of [-W,0,W])for(const [m,pts] of g.seg)o+=`<path d="${pd(pts,P,off)}" class="lg ${m}"${col?` style="stroke:${col}"`:''}/>`;return o}
+ const legG=(g,P,W,cls,col)=>`<g class="halo">${legPaths(g,P,W)}</g><g class="${cls}">${legPaths(g,P,W,col)}</g>`;
+ function icons(g,P,W,cls){const w=Math.max(30,Math.min(67,W/20)),h=w*44/64;return g.ic.map(([t,lo,la])=>{const x=P.xm(lo),y=P.y(la);
+  return `<g class="${cls}"><use href="#ic-${t}" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" filter="url(#stk)"/></g>`}).join('')}
+ function cities(P,W,hl){const fs=fsz(W),bw=fs*4.4,bh=fs*1.6;let o='';
+  for(const k in C){const c=C[k],x=P.xm(c.lon),y=P.y(c.lat),[dx,dy]=c.p,on=REV.has(k),isH=hl===k&&on;
+   const anc=dx<0?'end':dx>0?'start':'middle',tx=x+dx*8;
+   if(on){o+=`<circle cx="${x}" cy="${y}" r="${isH?7:5}" fill="${isH?'#f6d56c':'#f2f0e7'}" stroke="#21372d" stroke-width="2"/>`;
+    if(isH)o+=`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#f6d56c" stroke-width="2.5"/>`;
+    const lines=c.o?[c.n,'('+c.o+')']:[c.n],base=dy<0?y-10-(lines.length-1)*fs*1.1:y+fs+6;
+    o+=`<g class="${justC===k?'pop':''}">`+lines.map((t,i)=>`<text x="${tx}" y="${base+i*fs*1.1}" text-anchor="${anc}" font-size="${fs*(i?0.85:1.08)}" fill="${isH?'#f6d56c':'#f2f0e7'}" paint-order="stroke" stroke="#1a2d24" stroke-width="4.5">${t}</text>`).join('')+`</g>`}
+   else{const bx=anc==='end'?tx-bw:anc==='start'?tx:tx-bw/2,by=dy<0?y-10-bh:y+8;
+    o+=`<g class="blank" data-city="${k}" tabindex="0" role="button" aria-label="도시 이름 보기"><circle cx="${x}" cy="${y}" r="9" fill="transparent"/><circle cx="${x}" cy="${y}" r="5" fill="#f2f0e7" stroke="#21372d" stroke-width="2"/><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#f2f0e7" stroke="#1a2d24" stroke-width="1.5"/></g>`}}
+  return o}
+ const CL=[['아시아',96,48],['유럽',22,55],['아프리카',20,8],['북아메리카',-102,54],['남아메리카',-60,-14],['오세아니아',134,-25]];
+ const OC=[['인도양',76,-26],['태평양',-150,5],['대서양',-36,20]];
+ function build(){G=setup(wrap);const {W,H,P,s}=G,fs=fsz(W);
+  const x0=P.xu(0),x180=P.xu(180),lab=(t,lo,la,f,c,sz)=>`<text x="${P.xm(lo)}" y="${P.y(la)}" text-anchor="middle" font-size="${sz}" fill="${f}" paint-order="stroke" stroke="${c}" stroke-width="4" opacity=".92">${t}</text>`;
+  s.innerHTML=`<rect width="${W}" height="${H}" fill="rgba(157,211,240,.06)"/><g>${landSvg(P,W)}</g>
+  <line x1="${x0}" y1="16" x2="${x0}" y2="${H}" stroke="rgba(246,213,108,.55)" stroke-width="1.5" stroke-dasharray="3 5"/>
+  <line x1="${x180}" y1="16" x2="${x180}" y2="${H}" stroke="rgba(246,213,108,.85)" stroke-width="2" stroke-dasharray="8 6"/>
+  ${W>560?`<text x="${x0}" y="${H-6}" text-anchor="middle" font-size="${fs*.8}" fill="rgba(246,213,108,.9)" paint-order="stroke" stroke="#1a2d24" stroke-width="3">경도 0°</text>`:''}
+  <text x="${x180}" y="${fs+2}" text-anchor="middle" font-size="${fs*.9}" fill="#f6d56c">경도 180°</text>
+  ${WORLD&&W>620?CL.map(([t,lo,la])=>lab(t,lo,la,'#1a2d24','rgba(242,240,231,.55)',fs*1.05)).join(''):''}
+  ${W>620?OC.map(([t,lo,la])=>lab(t,lo,la,'#9dd3f0','#1a2d24',fs)).join(''):''}
+  <g id="bR"></g><g id="bI"></g><g id="bC"></g>`;draw(false)}
+ function draw(anim){if(!G)return;const {W,H,P,s}=G;cancelAnimationFrame(raf);let o='',ic='';const all=step===9;
+  LEGS.forEach((g,i)=>{if(all)o+=legG(g,P,W,'now',COLS[i%4]);else if(DREW.has(i)&&i!==step-1)o+=legG(g,P,W,'past')});
+  if(!all&&step>=1){const g=LEGS[step-1],f=flat(g);
+   o+=`<mask id="bm" maskUnits="userSpaceOnUse" x="${-W}" y="0" width="${3*W}" height="${H}">${[-W,0,W].map(off=>`<path d="${pd(f,P,off)}" pathLength="1" stroke="#fff" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round" class="${anim?'rv':''}"/>`).join('')}</mask>`;
+   o+=`<g mask="url(#bm)">${legG(g,P,W,'now')}</g>`;
+   o+=`<path id="bTrack" d="${pd(f,P,0)}" fill="none" stroke="none"/><circle id="bDot" r="7" fill="#f6d56c" stroke="#21372d" stroke-width="2" style="display:none"/>`}
+  LEGS.forEach((g,i)=>{if(LREV.has(i))ic+=icons(g,P,W,anim&&i===step-1?'icn':justL===i?'pop':'')});
+  s.querySelector('#bR').innerHTML=o;s.querySelector('#bI').innerHTML=ic;
+  s.querySelector('#bC').innerHTML=cities(P,W,step<0?null:step===0||all?'london':LEGS[step-1].t);
+  justC=null;justL=null;
+  if(anim&&!all&&step>=1&&!RM){const tr=s.querySelector('#bTrack'),dot=s.querySelector('#bDot'),L=tr.getTotalLength();let t0=0;dot.style.display='';
+   const f=t=>{if(!t0)t0=t;const k=Math.min(1,(t-t0)/2000),p=tr.getPointAtLength(L*k);dot.setAttribute('cx',((p.x%W)+W)%W);dot.setAttribute('cy',p.y);if(k<1)raf=requestAnimationFrame(f);else dot.style.display='none'};raf=requestAnimationFrame(f)}}
+ function reveal(k){if(REV.has(k))return;REV.add(k);justC=k;
+  if(k==='london'){if(step<0)step=0;card();draw(false);return}
+  const i=LEGS.findIndex(g=>g.t===k);LREV.add(i);DREW.add(i);step=i+1;card();draw(true)}
+ wrap.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(b)reveal(b.dataset.city)});
+ const chip=t=>`<span class="chip"><svg class="ico" viewBox="-4 -4 72 52"><use href="#ic-${t}" width="64" height="44" filter="url(#stk2)"/></svg>${TR[t]}</span>`;
+ function card(){let h;
+  const fl=(lab,arr)=>`<div class="flow"><span class="flowlab">${lab}</span>${arr.map(x=>`<span class="chip">${x}</span>`).join('<i>→</i>')}</div>`;
+  if(step<0)h=`<div class="lc" style="grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)"><div><h3>어디를 지났을까?</h3><div class="small">흰 빈칸 = 포그 일행이 들른 도시</div></div><div><p>지도의 <em>흰 빈칸</em>을 누르면 도시 이름과 교통수단 스티커가 나와요.<br>아래 <em>출발</em>과 <em>①~⑧</em> 번호를 누르면 경로를 따라가며 차례로 나와요.</p></div></div>`;
+  else if(step===0)h=`<div class="lc"><div><h3>출발!</h3><div class="small">1872년 10월 2일 저녁 8시 45분<br>런던 리폼 클럽</div></div><div><div class="lab">무슨 내기?</div><p>필리어스 포그는 "80일 안에 세계를 한 바퀴 돌 수 있다"며 2만 파운드를 걸었어요.<br>하인 파스파르투와 함께 <em>동쪽으로</em> 출발!</p></div><div><div class="lab">약속 시각</div><p><em>12월 21일 저녁 8시 45분</em>까지 리폼 클럽으로 돌아오기</p></div></div>`;
+  else if(step===9)h=`<div class="lc" style="grid-template-columns:minmax(0,.55fr) minmax(0,2.45fr)"><div><h3>다시 런던!</h3><div class="small">동쪽으로 한 바퀴 = 360°</div></div><div>${fl('대륙',['유럽','아프리카','아시아','아메리카','유럽'])}${fl('대양',['인도양','태평양','대서양'])}${fl('주요 뱃길',['수에즈 운하','홍해','바브엘만데브 해협','믈라카 해협'])}</div></div>`;
+  else{const g=LEGS[step-1];h=`<div class="lc"><div><h3><span class="num">${NUM[step-1]}</span> ${C[g.f].n} → ${C[g.t].n}</h3><div class="chips">${g.tr.map(chip).join('')}</div></div><div><div class="lab">이렇게 갔어요</div><p>${g.st}</p></div><div><div class="lab">지나는 곳</div><div class="chips">${g.via.map(v=>`<span class="chip" style="border-color:rgba(157,211,240,.6)">${v}</span>`).join('')}</div><div class="small" style="margin-top:.4em">대륙: ${g.land}</div></div></div>`}
+  $('#bCard').innerHTML=h;
+  $('#bPills').innerHTML=['출발',...NUM,'도착'].map((t,i)=>`<button data-st="${i}" class="${i===step?'cur':''}">${t}</button>`).join('');
+  $('#bPrev').disabled=step<0;$('#bNext').disabled=step===9}
+ function set(n,anim=true){step=Math.max(-1,Math.min(9,n));
+  if(step>=0&&!REV.has('london')){REV.add('london');justC='london'}
+  for(let i=0;i<Math.min(step,8);i++){const k=LEGS[i].t;if(!REV.has(k)){REV.add(k);if(i===step-1)justC=k}LREV.add(i);DREW.add(i)}
+  if(step===9)LEGS.forEach((g,i)=>{LREV.add(i);DREW.add(i)});
+  card();draw(anim)}
+ $('#bPills').onclick=e=>{const b=e.target.closest('[data-st]');if(b)set(+b.dataset.st)};
+ $('#bNext').onclick=()=>set(step+1);$('#bPrev').onclick=()=>set(step-1);
+ $('#bReset').onclick=()=>{REV.clear();LREV.clear();DREW.clear();set(-1,false)};
+ new ResizeObserver(()=>{if(wrap.offsetParent)build()}).observe(wrap);
+ card();
+ HD.b1={show:build,rebuild:build,hide(){cancelAnimationFrame(raf)},key(e){const bl=e.target.closest&&e.target.closest('.blank');
+  if(bl&&(e.key==='Enter'||e.key===' ')){e.preventDefault();reveal(bl.dataset.city);return}
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();set(step+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();set(step-1)}}};
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();return}
+ if(e.target.tagName==='INPUT'||$('.modal.on'))return;const h=HD[SC[cur].id];if(h&&h.key)h.key(e)});
+
+/* ---------- 세계지도 불러오기 ---------- */
+window.echarts={registerMap(n,j){try{WORLD=parseWorld(j);landC={W:0,html:''};const id=SC[cur]&&SC[cur].id;if(HD[id]&&HD[id].rebuild)HD[id].rebuild()}catch(e){}}};
+const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js';document.body.appendChild(sc);
+
+const k0=byId(location.hash.slice(1));go(k0>=0?k0:0);
+}
+</script>
+</body>
+</html>
